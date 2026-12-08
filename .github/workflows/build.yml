@@ -21,10 +21,8 @@ jobs:
       - run: nuget install Microsoft.Web.WebView2 -OutputDirectory packages
       - shell: pwsh
         run: |
-          $wv = (Get-ChildItem packages\Microsoft.Web.WebView2.* | Select-Object -First 1).FullName
-          $inc = Join-Path $wv "build\native\include"
-          $lib = Join-Path $wv "build\native\x64"
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES="$inc" -DCMAKE_EXE_LINKER_FLAGS="/LIBPATH:`"$lib`"" -DCMAKE_SHARED_LINKER_FLAGS="/LIBPATH:`"$lib`"" -DCMAKE_MODULE_LINKER_FLAGS="/LIBPATH:`"$lib`""
+          $pkgDir = (Resolve-Path "packages").Path
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_WEBVIEW2_PACKAGE_LOCATION="$pkgDir"
           cmake --build build --config Release
       - uses: actions/upload-artifact@v4
         with: { name: MoTown-Windows-VST3, path: build/MoTown_artefacts/Release/VST3 }
