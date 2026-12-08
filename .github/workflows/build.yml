@@ -1,5 +1,7 @@
 name: Build The Mo-Town
+
 on: [push, workflow_dispatch]
+
 jobs:
   mac:
     runs-on: macos-latest
@@ -11,6 +13,7 @@ jobs:
           codesign --force --deep -s - out/*.component out/*.vst3
       - uses: actions/upload-artifact@v4
         with: { name: MoTown-macOS-AU-VST3, path: out }
+
   windows:
     runs-on: windows-2022
     steps:
@@ -18,10 +21,10 @@ jobs:
       - run: nuget install Microsoft.Web.WebView2 -OutputDirectory packages
       - shell: pwsh
         run: |
-          $wv = Get-ChildItem packages\Microsoft.Web.WebView2.* | Select-Object -First 1 -ExpandProperty FullName
+          $wv = (Get-ChildItem packages\Microsoft.Web.WebView2.* | Select-Object -First 1).FullName
           $inc = Join-Path $wv "build\native\include"
           $lib = Join-Path $wv "build\native\x64"
-          cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=/I\"$inc\"" "-DCMAKE_EXE_LINKER_FLAGS=/LIBPATH:\"$lib\"" "-DCMAKE_SHARED_LINKER_FLAGS=/LIBPATH:\"$lib\"" "-DCMAKE_MODULE_LINKER_FLAGS=/LIBPATH:\"$lib\""
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES="$inc" -DCMAKE_EXE_LINKER_FLAGS="/LIBPATH:`"$lib`"" -DCMAKE_SHARED_LINKER_FLAGS="/LIBPATH:`"$lib`"" -DCMAKE_MODULE_LINKER_FLAGS="/LIBPATH:`"$lib`""
           cmake --build build --config Release
       - uses: actions/upload-artifact@v4
         with: { name: MoTown-Windows-VST3, path: build/MoTown_artefacts/Release/VST3 }
